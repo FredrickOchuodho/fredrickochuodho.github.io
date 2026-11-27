@@ -46,7 +46,7 @@
     "href": "projects/index.html",
     "title": "Case Studies",
     "section": "",
-    "text": "Infectious Disease Modeling\nThis is a mathematical simulations to predict pathogen spread and evaluate control strategies.\n\nTools: R and RStudio\nView\n\n\nSQL Reporting Pipeline\nAutomated data cleaning and KPI generation system.\n\nTools: MSSQL, MySQL, PostgreSQL\nView\n\n\nNEISS Injury Surveillance Dashboard\nAn interactive R Shiny–based injury surveillance dashboard that transforms NEISS data into dynamic visualizations and actionable insights on injury patterns, trends, causes, diagnoses, and affected populations to support evidence-based public health decision-making.\n\nTools: R, R-shiny\nView"
+    "text": "Infectious Disease Modeling\n\nTools: R and RStudio\n\n\nSQL Reporting Pipeline\n\nTools: MSSQL, MySQL, PostgreSQL\n\n\nNEISS Injury Surveillance Dashboard\n\nTools: R, R-shiny"
   },
   {
     "objectID": "projects/powerbi/index.html",
