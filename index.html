@@ -355,15 +355,15 @@ ul.task-list li input[type="checkbox"] {
 
 <form id="kobo-form">
   <div class="form-group">
-      <input type="text" id="name" name="name" required="" placeholder="Name">
+    <input type="text" id="name" name="name" required="" placeholder="Name" aria-label="Name">
   </div>
 
   <div class="form-group">
-    <input type="email" id="email" name="email" required="" placeholder="name@company.com">
+    <input type="email" id="email" name="email" required="" placeholder="name@company.com" aria-label="Email address">
   </div>
 
   <div class="form-group">
-    <textarea id="message" name="message" rows="4" required="" placeholder="Tell us about your data challenges..."></textarea>
+    <textarea id="message" name="message" rows="4" required="" placeholder="Tell us about your data challenges..." aria-label="Message"></textarea>
   </div>
 
   <button type="submit" class="btn btn-primary w-100">Submit Request</button>
@@ -377,19 +377,36 @@ ul.task-list li input[type="checkbox"] {
 document.getElementById('kobo-form').addEventListener('submit', function (e) {
   e.preventDefault();
 
-  const formData = new FormData(this);
+  const f = new FormData(this);
+  const esc = s => String(s).replace(/[<>&"']/g, c =>
+    ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
+  const FORM_ID = 'aNfaXapwSbwPVXJEiUaRyo';
+  const VERSION = 'vMKkPV6qhdzq3xkDNAb6vH';
+  const now = new Date().toISOString();
 
-  fetch('https://eu.kobotoolbox.org/api/v2/assets/aNfaXapwSbwPVXJEiUaRyo/submissions/', {
+  // XML tag names must match the Kobo question names exactly (case-sensitive)
+  const xml = `<?xml version="1.0"?>
+<${FORM_ID} id="${FORM_ID}" version="${VERSION}">
+  <start>${now}</start>
+  <end>${now}</end>
+  <Name>${esc(f.get('name'))}</Name>
+  <Email>${esc(f.get('email'))}</Email>
+  <Message>${esc(f.get('message'))}</Message>
+  <meta><instanceID>uuid:${crypto.randomUUID()}</instanceID></meta>
+</${FORM_ID}>`;
+
+  const body = new FormData();
+  body.append('xml_submission_file',
+    new Blob([xml], { type: 'text/xml' }), 'submission.xml');
+
+  fetch('https://kc-eu.kobotoolbox.org/dataviz4impact/submission', {
     method: 'POST',
-    body: formData
+    body: body,
+    mode: 'no-cors'   // response is opaque, so status can't be read
   })
-    .then(response => {
-      if (response.ok || response.status === 201) {
-        document.getElementById('kobo-form').style.display = 'none';
-        document.getElementById('success-msg').style.display = 'block';
-      } else {
-        alert('Error submitting form (' + response.status + ').');
-      }
+    .then(() => {
+      document.getElementById('kobo-form').style.display = 'none';
+      document.getElementById('success-msg').style.display = 'block';
     })
     .catch(error => {
       console.error('Error:', error);
